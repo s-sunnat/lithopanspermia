@@ -890,13 +890,20 @@ class AsteroidRenderer {
   }
 
   resize() {
-    const rect = this.canvas.getBoundingClientRect();
+    const container = this.canvas.parentElement || this.canvas;
+    const rect = container.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    this.width = rect.width;
-    this.height = rect.height;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.canvas.width = Math.round(this.width * this.dpr);
-    this.canvas.height = Math.round(this.height * this.dpr);
+    const newW = Math.round(rect.width);
+    const newH = Math.round(rect.height);
+    const newDpr = Math.min(window.devicePixelRatio || 1, 2);
+    const pxW = Math.round(newW * newDpr);
+    const pxH = Math.round(newH * newDpr);
+    if (this.canvas.width === pxW && this.canvas.height === pxH) return;
+    this.width = newW;
+    this.height = newH;
+    this.dpr = newDpr;
+    this.canvas.width = pxW;
+    this.canvas.height = pxH;
     this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     this.draw();
   }
@@ -2027,8 +2034,9 @@ function init() {
     onParamsChanged();
   });
 
+  const canvasFrame = document.getElementById('canvas-frame');
   const ro = new ResizeObserver(() => renderer.resize());
-  ro.observe(els.canvas);
+  ro.observe(canvasFrame);
 
   document.querySelectorAll('input[name="scanner-mode"]').forEach((input) => {
     input.addEventListener('change', () => {
